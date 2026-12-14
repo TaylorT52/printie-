@@ -1,0 +1,20 @@
+[Unit]
+Description=Printie local Wi-Fi message form
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=printie
+Group=printie
+SupplementaryGroups=lp
+WorkingDirectory=/opt/printie-local
+ExecStart=/usr/bin/python3 /opt/printie-local/local_server.py --bind 0.0.0.0 --allow-host plane-pi.local --allow-host 192.168.86.227
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
