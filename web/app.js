@@ -1,5 +1,5 @@
 import { createClient } from '@supabase/supabase-js';
-import { validateMessage, MAX_LENGTH } from './message.js';
+import { validateMessage, toPrintable, MAX_LENGTH } from './message.js';
 
 const $ = id => document.getElementById(id);
 const client = __SUPABASE_URL__ && __SUPABASE_KEY__
@@ -16,7 +16,7 @@ function notice(message, error = false) {
   $('notice').hidden = !message;
 }
 function updatePreview() {
-  $('preview').textContent = $('message').value || 'hi Taylor';
+  $('preview').textContent = toPrintable($('message').value) || 'hi Taylor';
   $('counter').textContent = `${$('message').value.length.toLocaleString()} / ${MAX_LENGTH.toLocaleString()}`;
 }
 
@@ -28,7 +28,8 @@ $('print-form').onsubmit = async event => {
   event.preventDefault();
   if (sending || !client) return;
   try {
-    const message = validateMessage($('message').value);
+    const typed = $('message').value;
+    const message = validateMessage(typed);
     const passcode = $('passcode').value;
     if (!passcode) throw new Error('Enter the passcode.');
     let pending;
@@ -41,7 +42,7 @@ $('print-form').onsubmit = async event => {
     if (!data) { $('passcode').focus(); throw new Error('That passcode didn’t work.'); }
     localStorage.setItem(passcodeKey, passcode);
     sessionStorage.removeItem(requestKey);
-    if ($('message').value === message) $('message').value = '';
+    if ($('message').value === typed) $('message').value = '';
     updatePreview();
     notice('Sent! It will print as soon as the Pi picks it up (usually within a few seconds).');
   } catch (error) {

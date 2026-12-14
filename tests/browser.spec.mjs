@@ -64,8 +64,14 @@ test('mobile layout, unsupported characters, and safe text rendering', async ({ 
   await page.locator('#passcode').fill('paper-plane');
   await page.locator('#message').fill('hello 👋');
   await page.locator('#send').click();
-  await expect(page.locator('#notice')).toContainText('Emoji are not supported');
+  await expect(page.locator('#notice')).toContainText('can’t print 👋');
   expect(cloud.submitted).toHaveLength(0);
+  await page.locator('#message').fill('it’s “fine” — really…');
+  await expect(page.locator('#preview')).toHaveText('it\'s "fine" - really...');
+  await page.locator('#send').click();
+  await expect(page.locator('#notice')).toContainText('Sent!');
+  expect(cloud.submitted.at(-1).p_message).toBe('it\'s "fine" - really...');
+  await expect(page.locator('#message')).toHaveValue('');
   await page.locator('#message').fill('<img src=x onerror=alert(1)>');
   await expect(page.locator('#preview img')).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
