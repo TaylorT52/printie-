@@ -84,7 +84,7 @@ returns table(id uuid, message text) language plpgsql security definer set searc
 declare next_id uuid;
 begin
   -- Lock the settings row to serialize workers.
-  update printie.settings set last_seen_at = now();
+  update printie.settings s set last_seen_at = now() where s.id; -- Supabase rejects UPDATE without WHERE
   update printie.print_jobs j set status = 'expired', finished_at = now()
     where j.status = 'queued' and j.expires_at <= now();
   -- Never return a previously claimed job to the queue: it may have printed.
