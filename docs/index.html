@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#162a25">
+  <meta name="description" content="Send a little message to your receipt printer, from anywhere.">
+  <title>Printie · A little message, from anywhere</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <header><a class="brand" href="./">printie<span>✳</span></a><span class="tagline">a little message, from anywhere</span></header>
+  <main>
+    <section class="intro"><p class="eyebrow">WORDS THAT MAKE IT HOME</p><h1>Send a little<br><em>something.</em></h1><p>A note, a reminder, a tiny hello.<br>From your screen to a real piece of paper.</p></section>
+    <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
+    <section id="setup" class="panel" hidden><h2>Preview only.</h2><p>This build isn’t connected to Supabase yet, so nothing will be sent. Follow <strong>SETUP.md</strong> in the repository.</p></section>
+    <section id="workspace">
+      <div class="workspace-grid">
+        <div class="panel composer"><div class="panel-top"><h2>Your message</h2><span id="counter" class="muted">0 / 1,000</span></div>
+          <form id="print-form"><label for="message">What’s on your mind?</label><textarea id="message" maxlength="1000" rows="7" placeholder="hi Taylor" required></textarea><label for="passcode">Passcode</label><input id="passcode" type="password" autocomplete="current-password" required><p class="muted">Remembered on this device after the first note.</p><button id="send" class="primary">Send to printer</button><p class="muted">Plain text. A few line breaks, no full-page feed.</p></form>
+        </div>
+        <aside class="preview-wrap"><p class="eyebrow">A LITTLE PREVIEW</p><div class="receipt"><div class="receipt-mark">✳</div><pre id="preview">hi Taylor</pre><div class="receipt-footer">sent with printie</div></div><p class="muted">Approximate layout · printer wrapping may vary</p></aside>
+      </div>
+    </section>
+  </main>
+  <footer>Small notes. Real paper. Wherever you are.</footer>
+</body>
+</html>
