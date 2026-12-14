@@ -1,4 +1,31 @@
-# Thermal receipt test
+# Printie
+
+Send a message from anywhere to a USB receipt printer (POS58) attached to a
+Raspberry Pi Zero 2 W. The website runs on GitHub Pages, Supabase holds a
+passcode-protected queue of notes, and a small Python service on the Pi writes
+ESC/POS to `/dev/usb/lp0`. Printing from the Pi has been verified on paper.
+
+**Start with [SETUP.md](SETUP.md).** There is no login: the website can only
+add notes (with a shared passcode); only the Pi's secret key can pick them up.
+
+For printing on your home Wi-Fi without the cloud, see [pi/LOCAL.md](pi/LOCAL.md).
+
+| Location | Purpose |
+| --- | --- |
+| `web/` | Website: message box, receipt preview, passcode |
+| `supabase/migrations/` | Queue tables and the submit/claim/finish functions |
+| `pi/worker.py`, `pi/install.sh`, `pi/printie.service` | Cloud print worker |
+| `pi/local_server.py`, `pi/test-print.py` | Local Wi-Fi page and printer test |
+| `docs/` | Built website served by GitHub Pages (`npm run build:pages`) |
+| `tests/` | Database, worker, message and browser tests |
+
+## Existing Mac tools
+
+Open `Receipt Printer.app` for the native Mac window, or double-click
+`Open Receipt Printer.command` to rebuild it with Apple's developer tools.
+The existing command-line test remains available below.
+
+### Thermal receipt test
 
 Send a small raw ESC/POS job to the existing Mac receipt-printer queue:
 

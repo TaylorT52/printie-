@@ -1,0 +1,25 @@
+[Unit]
+Description=Printie remote receipt worker
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+User=printie
+Group=printie
+SupplementaryGroups=lp
+WorkingDirectory=/opt/printie
+EnvironmentFile=/etc/printie/worker.env
+ExecStart=/usr/bin/python3 /opt/printie/pi/worker.py
+Restart=on-failure
+RestartSec=15
+StateDirectory=printie
+StateDirectoryMode=0700
+UMask=0077
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

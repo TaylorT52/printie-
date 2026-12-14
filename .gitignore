@@ -1,2 +1,13 @@
 .build/
 Receipt Printer.app/Contents/MacOS/
+node_modules/
+dist/
+.venv/
+__pycache__/
+*.pyc
+.env
+.env.*
+worker.env
+*.sqlite3
+test-results/
+playwright-report/

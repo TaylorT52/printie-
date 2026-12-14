@@ -1,0 +1,58 @@
+import { createClient } from '@supabase/supabase-js';
+import { validateMessage, MAX_LENGTH } from './message.js';
+
+const $ = id => document.getElementById(id);
+const client = __SUPABASE_URL__ && __SUPABASE_KEY__
+  ? createClient(__SUPABASE_URL__, __SUPABASE_KEY__, { auth: { persistSession: false, autoRefreshToken: false } })
+  : null;
+const passcodeKey = 'printie.passcode';
+// Reuse a request ID after a lost response, including a page reload.
+const requestKey = 'printie.pending-request';
+let sending = false;
+
+function notice(message, error = false) {
+  $('notice').textContent = message;
+  $('notice').classList.toggle('error', error);
+  $('notice').hidden = !message;
+}
+function updatePreview() {
+  $('preview').textContent = $('message').value || 'hi Taylor';
+  $('counter').textContent = `${$('message').value.length.toLocaleString()} / ${MAX_LENGTH.toLocaleString()}`;
+}
+
+$('message').maxLength = MAX_LENGTH;
+$('message').addEventListener('input', updatePreview);
+$('passcode').value = localStorage.getItem(passcodeKey) || '';
+
+$('print-form').onsubmit = async event => {
+  event.preventDefault();
+  if (sending || !client) return;
+  try {
+    const message = validateMessage($('message').value);
+    const passcode = $('passcode').value;
+    if (!passcode) throw new Error('Enter the passcode.');
+    let pending;
+    try { pending = JSON.parse(sessionStorage.getItem(requestKey)); } catch { /* New request. */ }
+    if (pending?.message !== message) pending = { message, id: crypto.randomUUID() };
+    sessionStorage.setItem(requestKey, JSON.stringify(pending));
+    sending = true; $('send').disabled = true; $('send').textContent = 'Sending…';
+    const { data, error } = await client.rpc('submit_job', { p_id: pending.id, p_message: message, p_passcode: passcode });
+    if (error) throw error;
+    if (!data) { $('passcode').focus(); throw new Error('That passcode didn’t work.'); }
+    localStorage.setItem(passcodeKey, passcode);
+    sessionStorage.removeItem(requestKey);
+    if ($('message').value === message) $('message').value = '';
+    updatePreview();
+    notice('Sent! It will print as soon as the Pi picks it up (usually within a few seconds).');
+  } catch (error) {
+    const retry = error.name === 'Error' ? '' : ' If the connection dropped, sending the same text again won’t print it twice.';
+    notice(`${error.message}${retry}`, true);
+  } finally { sending = false; $('send').disabled = !client; $('send').textContent = 'Send to printer'; }
+};
+
+updatePreview();
+if (!client) {
+  $('setup').hidden = false;
+  $('send').disabled = true;
+  $('send').textContent = 'Connect Supabase to print';
+}

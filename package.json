@@ -1,0 +1,20 @@
+{
+  "name": "printie",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "test:browser": "playwright test",
+    "preview": "python3 -m http.server 8080 --directory dist",
+    "build:pages": "PRINTIE_BUILD_DIR=docs node scripts/build.mjs"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "2.120.0"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.6.3",
+    "@playwright/test": "1.66.0",
+    "esbuild": "0.28.2"
+  }
+}
