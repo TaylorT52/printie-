@@ -13,15 +13,26 @@
   <header><a class="brand" href="./">printie<span>✳</span></a><span class="tagline">a little message, from anywhere</span></header>
   <main>
     <section class="intro"><p class="eyebrow">WORDS THAT MAKE IT HOME</p><h1>Send a little<br><em>something.</em></h1><p>A note, a reminder, a tiny hello.<br>From your screen to a real piece of paper.</p></section>
-    <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
     <section id="setup" class="panel" hidden><h2>Preview only.</h2><p>This build isn’t connected to Supabase yet, so nothing will be sent. Follow <strong>SETUP.md</strong> in the repository.</p></section>
-    <section id="workspace">
-      <div class="workspace-grid">
-        <div class="panel composer"><div class="panel-top"><h2>Your message</h2><span id="counter" class="muted">0 / 1,000</span></div>
-          <form id="print-form"><label for="message">What’s on your mind?</label><textarea id="message" maxlength="1000" rows="7" placeholder="hi Taylor" required></textarea><label for="passcode">Passcode</label><input id="passcode" type="password" autocomplete="current-password" required><p class="muted">Remembered on this device after the first note.</p><button id="send" class="primary">Send to printer</button><p class="muted">Plain text. A few line breaks, no full-page feed.</p></form>
-        </div>
-        <aside class="preview-wrap"><p class="eyebrow">A LITTLE PREVIEW</p><div class="receipt"><div class="receipt-mark">✳</div><pre id="preview">hi Taylor</pre><div class="receipt-footer">sent with printie</div></div><p class="muted">Approximate layout · printer wrapping may vary</p></aside>
+    <section id="workspace" class="workspace-grid">
+      <div class="terminal">
+        <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span class="term-title">printie — ttam@plane-pi: ~</span></div>
+        <form id="print-form" class="term-body">
+          <p class="term-dim" aria-hidden="true">printie 1.0 · type a note, it prints on real paper</p>
+          <label for="message" class="prompt"><span class="ps1">~ $</span> print <span class="term-dim"># What’s on your mind?</span></label>
+          <textarea id="message" maxlength="1000" rows="6" placeholder="hi Taylor" required spellcheck="true"></textarea>
+          <label for="passcode" class="prompt"><span class="ps1">~ $</span> Passcode:</label>
+          <input id="passcode" type="password" autocomplete="current-password" required>
+          <p class="term-dim indent"># remembered on this device after the first note</p>
+          <div id="notice" class="term-output" role="status" aria-live="polite" hidden></div>
+          <div class="term-actions">
+            <button id="send" class="term-send">send to printer ↵</button>
+            <span class="term-dim"><kbd>⌘</kbd>/<kbd>Ctrl</kbd> + <kbd>Enter</kbd></span>
+            <span id="counter" class="term-dim">0 / 1,000</span>
+          </div>
+        </form>
       </div>
+      <aside class="preview-wrap"><p class="eyebrow">A LITTLE PREVIEW</p><div class="receipt"><div class="receipt-mark">✳</div><pre id="preview">hi Taylor</pre><div class="receipt-footer">sent with printie</div></div><p class="muted">Approximate layout · printer wrapping may vary</p></aside>
     </section>
   </main>
   <footer>Small notes. Real paper. Wherever you are.</footer>

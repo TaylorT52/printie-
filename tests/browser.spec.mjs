@@ -30,7 +30,7 @@ test('no login: wrong passcode, then send and remember passcode', async ({ page 
   await expect(page.locator('#notice')).toContainText('passcode didn’t work');
   await page.getByLabel('Passcode').fill('paper-plane');
   await page.screenshot({ path: '.build/printie-desktop.png', fullPage: true });
-  await page.getByRole('button', { name: 'Send to printer' }).click();
+  await page.getByLabel('What’s on your mind?').press('ControlOrMeta+Enter');
   await expect(page.locator('#notice')).toContainText('Sent!');
   await expect(page.locator('#message')).toHaveValue('');
   expect(cloud.queued.size).toBe(1);

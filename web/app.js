@@ -22,6 +22,10 @@ function updatePreview() {
 
 $('message').maxLength = MAX_LENGTH;
 $('message').addEventListener('input', updatePreview);
+// Enter adds a line, like a multi-line shell command; Cmd/Ctrl+Enter sends.
+$('print-form').addEventListener('keydown', event => {
+  if (event.key === 'Enter' && (event.metaKey || event.ctrlKey)) { event.preventDefault(); $('print-form').requestSubmit(); }
+});
 $('passcode').value = localStorage.getItem(passcodeKey) || '';
 
 $('print-form').onsubmit = async event => {
@@ -36,7 +40,7 @@ $('print-form').onsubmit = async event => {
     try { pending = JSON.parse(sessionStorage.getItem(requestKey)); } catch { /* New request. */ }
     if (pending?.message !== message) pending = { message, id: crypto.randomUUID() };
     sessionStorage.setItem(requestKey, JSON.stringify(pending));
-    sending = true; $('send').disabled = true; $('send').textContent = 'Sending…';
+    sending = true; $('send').disabled = true; $('send').textContent = 'sending…';
     const { data, error } = await client.rpc('submit_job', { p_id: pending.id, p_message: message, p_passcode: passcode });
     if (error) throw error;
     if (!data) { $('passcode').focus(); throw new Error('That passcode didn’t work.'); }
@@ -48,12 +52,12 @@ $('print-form').onsubmit = async event => {
   } catch (error) {
     const retry = error.name === 'Error' ? '' : ' If the connection dropped, sending the same text again won’t print it twice.';
     notice(`${error.message}${retry}`, true);
-  } finally { sending = false; $('send').disabled = !client; $('send').textContent = 'Send to printer'; }
+  } finally { sending = false; $('send').disabled = !client; $('send').textContent = 'send to printer ↵'; }
 };
 
 updatePreview();
 if (!client) {
   $('setup').hidden = false;
   $('send').disabled = true;
-  $('send').textContent = 'Connect Supabase to print';
+  $('send').textContent = 'not connected';
 }
