@@ -24,6 +24,12 @@ test('no login: wrong passcode, then send and remember passcode', async ({ page 
   const cloud = await mockCloud(page);
   await page.goto('/');
   await page.getByLabel('What’s on your mind?').fill('hi Taylor\na note from far away');
+  // The block cursor sits after the last character, on the second line.
+  const cursor = page.locator('.cursor-wrap:has(#message) .block-cursor');
+  await expect(cursor).toBeVisible();
+  const [box, area] = [await cursor.boundingBox(), await page.locator('#message').boundingBox()];
+  expect(box.y).toBeGreaterThan(area.y + 20);
+  expect(box.x).toBeGreaterThan(area.x + 100);
   await expect(page.locator('#preview')).toHaveText('hi Taylor\na note from far away');
   await page.getByLabel('Passcode').fill('nope-nope');
   await page.getByRole('button', { name: 'Send to printer' }).click();

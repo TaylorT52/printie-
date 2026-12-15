@@ -1,5 +1,6 @@
 import { createClient } from '@supabase/supabase-js';
 import { validateMessage, toPrintable, MAX_LENGTH } from './message.js';
+import { blockCursor } from './cursor.js';
 
 const $ = id => document.getElementById(id);
 const client = __SUPABASE_URL__ && __SUPABASE_KEY__
@@ -48,6 +49,7 @@ $('print-form').onsubmit = async event => {
     sessionStorage.removeItem(requestKey);
     if ($('message').value === typed) $('message').value = '';
     updatePreview();
+    refreshCursors.forEach(refresh => refresh());
     notice('Sent! It will print as soon as the Pi picks it up (usually within a few seconds).');
   } catch (error) {
     const retry = error.name === 'Error' ? '' : ' If the connection dropped, sending the same text again won’t print it twice.';
@@ -55,6 +57,7 @@ $('print-form').onsubmit = async event => {
   } finally { sending = false; $('send').disabled = !client; $('send').textContent = 'send to printer ↵'; }
 };
 
+const refreshCursors = [blockCursor($('message')), blockCursor($('passcode'))];
 updatePreview();
 if (!client) {
   $('setup').hidden = false;
