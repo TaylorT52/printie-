@@ -1,80 +1,72 @@
-"""Pixel-art mail carrier for the Mini PiTFT (pure Pillow, no hardware)."""
+"""Pixel-art Clawd in a mail carrier outfit for the Mini PiTFT (pure Pillow, no hardware)."""
 from PIL import Image, ImageDraw, ImageFont
 
 SIZE = 240
 FONTS = ("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",  # Pi
          "/System/Library/Fonts/Supplemental/Arial Bold.ttf")      # Mac previews
-BG = (236, 236, 232)
-TEXT = (40, 40, 60)
+BG = (30, 30, 32)
+TEXT = (232, 232, 228)
 
 PALETTE = {
-    "K": (25, 25, 35),     # outline
-    "B": (60, 120, 225),   # cap
-    "b": (35, 75, 165),    # cap brim
-    "Y": (250, 205, 40),   # badge / buckle
-    "H": (125, 75, 35),    # hair
-    "S": (245, 196, 150),  # skin
-    "C": (240, 140, 140),  # cheeks
-    "W": (255, 255, 255),  # eye white / envelope
-    "E": (40, 40, 70),     # pupil
-    "M": (190, 70, 70),    # mouth
-    "U": (130, 180, 240),  # shirt
-    "r": (150, 35, 35),    # satchel strap
-    "R": (205, 55, 55),    # satchel / wax seal
-    "P": (45, 55, 95),     # trousers
-    "O": (95, 55, 30),     # shoes
+    "O": (215, 119, 87),   # Clawd orange
+    "E": (25, 25, 25),     # eyes
+    "B": (55, 105, 200),   # postal cap
+    "D": (30, 60, 130),    # cap brim
+    "Y": (250, 200, 50),   # cap badge / sparkles
+    "r": (140, 40, 35),    # satchel strap
+    "R": (200, 60, 50),    # satchel / wax seal
+    "W": (238, 234, 222),  # envelope
+    "G": (150, 148, 138),  # envelope lines
 }
 
+# 16 wide. Cap on top, Clawd's body, arms out on row 7, satchel on the right hip, four legs.
 BODY = [
-    "....KKKKKKKK....",
-    "...KBBBBBBBBK...",
-    "..KBBBBYYBBBBK..",
-    "..KBBBBYYBBBBK..",
-    ".KbbbbbbbbbbbbK.",
-    ".KHHHHHHHHHHHHK.",
-    "KSKHHHHHHHHHHKSK",
-    "KSSHSSSSSSSSHSSK",
-    ".KSSWESSSSWESSK.",
-    ".KSSWESSSSWESSK.",
-    ".KSCSSSMMSSSCSK.",
-    "..KSSSSSSSSSSK..",
-    "...KUUrUUUUUUK..",
-    "..KSKUUrUUUUKSK.",
-    "..KSKUUUrUUUKSK.",
-    "...KKURRRRUUKK..",
-    "....KRRYRRUUK...",
-    "....KPPPPPPPK...",
-    "....KPPK.KPPK...",
-    "...KOOOK.KOOOK..",
-    "...KKKKK.KKKKK..",
+    ".....BBBBBB.....",
+    "....BBBYYBBB....",
+    "...DDDDDDDDDD...",
+    "..OOOOOOOOOOOO..",
+    "..OOEOOOOOOEOO..",
+    "..OOEOOOOOOEOO..",
+    "..OOOOOOOOOOOO..",
+    "OOOOOOOOrOOOOOOO",
+    "..OOOOOOOrOOOO..",
+    "..OOOOOOOORRRR..",
+    "..OOOOOOOORYRR..",
+    "...O.O....O.O...",
+    "...O.O....O.O...",
 ]
-BLINK = {8: ".KSSSSSSSSSSSSK.", 9: ".KSKKSSSSSSKKSK."}
-ENVELOPE = [  # held up in front of the body when mail arrives
-    "KKKKKKKKKK",
-    "KKWWWWWWKK",
-    "KWKWWWWKWK",
-    "KWWKRRKWWK",
-    "KWWWRRWWWK",
-    "KKKKKKKKKK",
+BLINK = {4: "..OOOOOOOOOOOO.."}
+ENVELOPE = [
+    "WWWWWWW",
+    "WGWWWGW",
+    "WWGRGWW",
+    "WWWWWWW",
+    "WWWWWWW",
 ]
-HANDS = [(2, 14), (13, 14)]
 assert all(len(row) == 16 for row in BODY + list(BLINK.values()))
+assert all(len(row) == 7 for row in ENVELOPE)
 
 
-def _grid(blink=False, envelope=False):
+def _body(blink=False):
     rows = [list(row) for row in BODY]
-    if blink:
-        for y, row in BLINK.items():
-            rows[y] = list(row)
-    if envelope:
-        for y in range(12, 15):  # tuck the arms behind the envelope
-            rows[y] = list("...KUUUUUUUUK...")
-        for dy, line in enumerate(ENVELOPE):
-            for dx, ch in enumerate(line):
-                rows[12 + dy][3 + dx] = ch
-        for x, y in HANDS:
-            rows[y][x] = "S"
-            rows[y][x + (-1 if x < 8 else 1)] = "K"
+    for y, row in (BLINK.items() if blink else ()):
+        rows[y] = list(row)
+    return rows
+
+
+def _mail_grid():
+    """Right arm raised, holding an envelope up beside the cap."""
+    width, top = 20, 4
+    rows = [["."] * width for _ in range(top + len(BODY))]
+    for y, row in enumerate(_body()):
+        for x, ch in enumerate(row):
+            rows[top + y][x] = ch
+    rows[top + 7][14] = rows[top + 7][15] = "."      # lower the usual right arm...
+    for y in range(top + 2, top + 8):                  # ...and raise it
+        rows[y][14] = "O"
+    for dy, line in enumerate(ENVELOPE):
+        for dx, ch in enumerate(line):
+            rows[dy + 1][11 + dx] = ch
     return rows
 
 
@@ -97,23 +89,23 @@ def _font(size):
 
 def idle(blink=False):
     img = Image.new("RGB", (SIZE, SIZE), BG)
-    scale = 10
-    _paint(img, _grid(blink=blink), scale, (SIZE - 16 * scale) // 2, (SIZE - len(BODY) * scale) // 2 + 6)
+    scale = 12
+    _paint(img, _body(blink), scale, (SIZE - 16 * scale) // 2, (SIZE - len(BODY) * scale) // 2)
     return img
 
 
 def mail(frame):
     img = Image.new("RGB", (SIZE, SIZE), BG)
+    grid = _mail_grid()
     scale = 8
     hop = scale if frame % 2 else 0
-    _paint(img, _grid(envelope=True), scale, (SIZE - 16 * scale) // 2, 6 + scale - hop)
+    _paint(img, grid, scale, (SIZE - len(grid[0]) * scale) // 2 + scale, 18 + scale - hop)
     d = ImageDraw.Draw(img)
     font = _font(26)
     for i, line in enumerate(("You've got", "mail!")):
         w = d.textlength(line, font=font)
-        d.text(((SIZE - w) / 2, 180 + i * 28), line, font=font, fill=TEXT)
-    # sparkles that alternate with the hop
-    for x, y in ((((30, 40), (205, 70)), ((45, 95), (195, 25)))[frame % 2]):
-        d.rectangle((x - 2, y - 8, x + 2, y + 8), fill=PALETTE["Y"])
-        d.rectangle((x - 8, y - 2, x + 8, y + 2), fill=PALETTE["Y"])
+        d.text(((SIZE - w) / 2, 178 + i * 30), line, font=font, fill=TEXT)
+    for x, y in ((((28, 50), (215, 30)), ((22, 125), (212, 110)))[frame % 2]):
+        d.rectangle((x - 2, y - 7, x + 2, y + 7), fill=PALETTE["Y"])
+        d.rectangle((x - 7, y - 2, x + 7, y + 2), fill=PALETTE["Y"])
     return img
