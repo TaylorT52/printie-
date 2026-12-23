@@ -16,6 +16,7 @@ For printing on your home Wi-Fi without the cloud, see [pi/LOCAL.md](pi/LOCAL.md
 | `supabase/migrations/` | Queue tables and the submit/claim/finish functions |
 | `pi/worker.py`, `pi/install.sh`, `pi/printie.service` | Cloud print worker |
 | `pi/local_server.py`, `pi/test-print.py` | Local Wi-Fi page and printer test |
+| `pi/display.py`, `pi/sprite.py`, `pi/install-display.sh`, `pi/printie-display.service` | Mini PiTFT 1.3" screen: pixel-art mail carrier, "You've got mail!" on a new note (a button clears it) |
 | `docs/` | Built website served by GitHub Pages (`npm run build:pages`) |
 | `tests/` | Database, worker, message and browser tests |
 

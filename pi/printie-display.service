@@ -1,0 +1,20 @@
+[Unit]
+Description=Printie Mini PiTFT display (mail carrier / you've got mail)
+After=printie.service
+
+[Service]
+Type=simple
+User=printie
+Group=printie
+SupplementaryGroups=gpio spi
+Environment=STATE_DIRECTORY=/var/lib/printie
+ExecStart=/opt/printie/display-venv/bin/python /opt/printie/pi/display.py
+Restart=on-failure
+RestartSec=10
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
