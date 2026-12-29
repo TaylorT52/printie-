@@ -38,7 +38,7 @@ class Screen:
         return any(not button.value for button in self.buttons)
 
     def show(self, image):
-        self.disp.image(image)
+        self.disp.image(image.rotate(180))  # the screen is mounted the other way up
 
 
 class Inbox:
